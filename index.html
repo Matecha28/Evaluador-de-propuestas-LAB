@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación EC1 · Laboratorio Universitario El Comercio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2eb;
+    --ink: #1a1814;
+    --ink-light: #4a4540;
+    --ink-muted: #8a8078;
+    --border: #d8d0c4;
+    --accent: #c8391a;
+    --accent2: #2563a8;
+    --accent3: #1a7a3c;
+    --warn: #b45a00;
+    --surface: #fffdf8;
+    --surface2: #f0ece3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* MASTHEAD */
+  .masthead {
+    border-bottom: 3px solid var(--ink);
+    padding: 24px 48px 20px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .masthead-left { display: flex; flex-direction: column; gap: 2px; }
+  .pub-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+  .pub-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .masthead-right {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  /* HEADLINE SECTION */
+  .headline-band {
+    border-bottom: 1px solid var(--border);
+    padding: 32px 48px 28px;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 40px;
+    align-items: start;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -1px;
+    font-weight: 700;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .headline-meta {
+    border-left: 2px solid var(--border);
+    padding-left: 20px;
+  }
+  .meta-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .meta-value {
+    font-size: 13px;
+    color: var(--ink-light);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--ink);
+    border-top: 1px solid var(--ink);
+    overflow-x: auto;
+  }
+  .stat-cell {
+    flex: 1;
+    padding: 16px 24px;
+    border-right: 1px solid var(--border);
+    min-width: 120px;
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .stat-num.red { color: var(--accent); }
+  .stat-num.blue { color: var(--accent2); }
+  .stat-num.green { color: var(--accent3); }
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* FILTERS */
+  .controls {
+    padding: 16px 48px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-right: 4px;
+  }
+  .filter-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--ink-light);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .filter-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* GRID */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  /* PROJECT CARD */
+  .project-card {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .project-card:hover { background: var(--surface); }
+  .project-card.open { background: var(--surface); }
+
+  .card-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .author-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .viability-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 0;
+    font-weight: 500;
+  }
+  .badge-alta { background: #d4edd9; color: var(--accent3); }
+  .badge-media { background: #fff3d4; color: var(--warn); }
+  .badge-baja { background: #fde8e3; color: var(--accent); }
+
+  .project-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .project-tagline {
+    font-size: 12px;
+    color: var(--ink-light);
+    line-height: 1.5;
+  }
+
+  /* SCORE BAR */
+  .score-row {
+    padding: 12px 24px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    border-bottom: 1px dashed var(--border);
+  }
+  .score-bar-wrap { flex: 1; height: 4px; background: var(--border); }
+  .score-bar-fill { height: 100%; transition: width 0.5s ease; }
+  .score-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-muted);
+    width: 90px;
+    flex-shrink: 0;
+  }
+  .score-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink);
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* EXPANDABLE CONTENT */
+  .card-body {
+    display: none;
+    padding: 0 24px 20px;
+    border-top: 1px solid var(--border);
+    animation: fadeIn 0.2s ease;
+  }
+  .card-body.open { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .eval-section {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+  }
+  .eval-section:first-child { border-top: none; padding-top: 12px; }
+  .eval-section-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .eval-text { font-size: 12px; color: var(--ink-light); line-height: 1.7; }
+
+  .tag-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+  .tag.highlight { border-color: var(--accent2); color: var(--accent2); }
+  .tag.warn { border-color: var(--warn); color: var(--warn); }
+  .tag.ok { border-color: var(--accent3); color: var(--accent3); }
+
+  .toggle-icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 16px;
+    color: var(--ink-muted);
+    transition: transform 0.2s;
+  }
+  .project-card.open .toggle-icon { transform: rotate(45deg); }
+
+  /* LEGEND */
+  .legend {
+    padding: 20px 48px;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    background: var(--surface2);
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink-light); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  @media (max-width: 700px) {
+    .masthead, .headline-band, .controls, .legend { padding: 16px 20px; }
+    .headline-band { grid-template-columns: 1fr; }
+    .headline-meta { border-left: none; border-top: 1px solid var(--border); padding: 16px 0 0; }
+    .projects-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="masthead-left">
+    <div class="pub-name">Laboratorio Universitario El Comercio</div>
+    <div class="pub-sub">Evaluación de propuestas · EC1 · Public Policy Lab: BeLatin</div>
+  </div>
+  <div class="masthead-right">
+    Lima, Perú · 2026<br>
+    9 proyectos evaluados<br>
+    Curso: BeLatin
+  </div>
+</div>
+
+<!-- HEADLINE -->
+<div class="headline-band">
+  <div>
+    <h1>Nueve propuestas,<br><em>una ciudad</em><br>que observar</h1>
+    <p style="margin-top:16px; max-width:540px; color:var(--ink-light); font-size:13px; line-height:1.8">Evaluación editorial y técnica de las fichas de proyecto presentadas por los alumnos del curso Public Policy Lab: BeLatin. Se analiza viabilidad de datos, diferenciador real, vacío que cubre y potencial como herramienta periodística o cívica.</p>
+  </div>
+  <div class="headline-meta">
+    <div class="meta-label">Criterios de evaluación</div>
+    <div class="meta-value">Claridad del problema · Datos disponibles · Diferenciador real · Viabilidad técnica · Impacto cívico</div>
+    <div class="meta-label">Escala</div>
+    <div class="meta-value">Cada dimensión se puntúa de 0 a 10. La viabilidad general combina las cinco dimensiones.</div>
+    <div class="meta-label">Nota editorial</div>
+    <div class="meta-value">Las evaluaciones son orientativas y buscan abrir conversación, no cerrarla. Los proyectos pueden mejorar.</div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-cell">
+    <div class="stat-num">9</div>
+    <div class="stat-label">Proyectos</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num green">3</div>
+    <div class="stat-label">Viabilidad alta</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num" style="color:var(--warn)">5</div>
+    <div class="stat-label">Viabilidad media</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num red">1</div>
+    <div class="stat-label">Necesitan replanteo</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num blue">5</div>
+    <div class="stat-label">Con mapas</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">3</div>
+    <div class="stat-label">Con chatbot</div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="controls">
+  <span class="filter-label">Filtrar →</span>
+  <button class="filter-btn active" onclick="filter('all', this)">Todos</button>
+  <button class="filter-btn" onclick="filter('alta', this)">🟢 Viabilidad alta</button>
+  <button class="filter-btn" onclick="filter('media', this)">🟡 Viabilidad media</button>
+  <button class="filter-btn" onclick="filter('baja', this)">🔴 Replantear</button>
+  <button class="filter-btn" onclick="filter('mapa', this)">🗺 Mapas</button>
+  <button class="filter-btn" onclick="filter('chatbot', this)">💬 Chatbots</button>
+  <button class="filter-btn" onclick="filter('seguridad', this)">🔐 Seguridad</button>
+  <button class="filter-btn" onclick="filter('empleo', this)">💼 Empleo/formal</button>
+</div>
+
+<!-- PROJECTS GRID -->
+<div class="projects-grid" id="grid"></div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent3)"></div>Viabilidad alta (≥70 pts)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--warn)"></div>Viabilidad media (50–69 pts)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Necesita replanteo (&lt;50 pts)</div>
+  <p style="font-size:11px; color:var(--ink-muted); margin-left:auto">Haz clic en cada tarjeta para ver el análisis completo.</p>
+</div>
+
+<script>
+const projects = [
+  {
+    id: 1,
+    autor: "Ramses Antonio Sevilla Tudela",
+    titulo: "Vivienda a mano",
+    tagline: "Mapa interactivo del costo de vida y precios de vivienda por distrito en Lima.",
+    viabilidad: "media",
+    tags: ["mapa", "seguridad", "buscador"],
+    scores: {
+      "Claridad del problema": 8,
+      "Datos disponibles": 6,
+      "Diferenciador real": 7,
+      "Viabilidad técnica": 6,
+      "Impacto cívico": 7,
+    },
+    resumen: "Plataforma tipo mapa que permite comparar costo de vida y precios de alquiler por distrito. El usuario elige zona, ve precio del m², alquiler promedio y costo de básicos. Incluye comparador entre distritos.",
+    fortalezas: "El problema está bien anclado en datos (variación de 300% en alquilos). El producto es claro y el usuario objetivo está bien definido: joven de 18–40 buscando dónde vivir o invertir. El diferenciador de centralización está bien argumentado.",
+    debilidades: "Los datos de portales inmobiliarios (Urbania, La Molina) no son APIs abiertas — requieren scraping y los portales suelen bloquear bots. Los datos del INEI por distrito son irregulares en frecuencia de actualización. Falta definir con qué periodicidad se actualizará la información.",
+    existe: "Hay portales como Adondevivir y Urbania que muestran precios, y el INEI publica IPC por ciudad. La diferencia real sería integrar ambas capas en un mapa distrital — eso no existe en Perú.",
+    cta: "Definir: ¿scraperán portales inmobiliarios o usarán datos del Ministerio de Vivienda? Esa decisión cambia toda la arquitectura técnica.",
+    mejora: "Sumar una capa de acceso a transporte público por distrito: qué líneas pasan, cuánto se tarda al centro laboral. Eso convierte el mapa en una herramienta real de decisión, no solo informativa."
+  },
+  {
+    id: 2,
+    autor: "Ana Pirgo",
+    titulo: "BRET",
+    tagline: "Brechas de Formalidad por Territorio — diagnóstico diferenciado de informalidad laboral por provincia.",
+    viabilidad: "alta",
+    tags: ["mapa", "empleo", "visor", "ranking"],
+    scores: {
+      "Claridad del problema": 9,
+      "Datos disponibles": 8,
+      "Diferenciador real": 9,
+      "Viabilidad técnica": 7,
+      "Impacto cívico": 9,
+    },
+    resumen: "Plataforma con mapa del Perú por provincias. Al clic, el usuario ve tres indicadores simultáneos: tasa de informalidad, presencia efectiva del Estado y actividad de economías ilegales. El sistema clasifica automáticamente el tipo de informalidad (por exclusión, por costos o por captura ilegal) y sugiere qué política pública correspondería.",
+    fortalezas: "Es el proyecto más sofisticado metodológicamente. La pregunta periodística es precisa y tiene verdadera novedad: no existe en Perú un índice provincial que cruce informalidad + presencia estatal + economías ilegales. Los datos son accesibles (ENAHO, EPEN, PNP/INEI). El usuario objetivo — funcionario o técnico de ONG — está muy bien perfilado.",
+    debilidades: "El índice de 'presencia efectiva del Estado' requiere construirse desde cero combinando múltiples fuentes (RENIEC, SUNARP, MTC, MINEM, SBS) con distintos niveles de desagregación. Ese es el mayor reto técnico y editorial del proyecto. También hay riesgo de simplificación al asignar un 'tipo dominante' por provincia.",
+    existe: "Reportes del INEI y tableros del MTPE muestran tasas de informalidad, pero solo de forma descriptiva y sin causa territorial. BRET es genuinamente nuevo en su enfoque explicativo y tipológico.",
+    cta: "Empezar por construir el índice de presencia estatal en una muestra de 20 provincias y validarlo con economistas laborales antes de escalar.",
+    mejora: "Agregar una ficha descargable por provincia con la tipología asignada, los datos de sustento y la política recomendada — así el producto sirve directamente para presupuestación y diseño de programas."
+  },
+  {
+    id: 3,
+    autor: "Brenda Malca",
+    titulo: "Monitor de Minería Ilegal",
+    tagline: "Visor que cruza datos satelitales, respuesta institucional y afectación comunitaria para exigir cuentas sobre la minería ilegal por territorio.",
+    viabilidad: "media",
+    tags: ["mapa", "empleo"],
+    scores: {
+      "Claridad del problema": 7,
+      "Datos disponibles": 6,
+      "Diferenciador real": 7,
+      "Viabilidad técnica": 5,
+      "Impacto cívico": 8,
+    },
+    resumen: "Plataforma que permite a comunidades, periodistas y funcionarios consultar qué pasa con la minería ilegal en una zona específica: cuánto avanzó la deforestación, qué operativos realizó el Estado, qué denuncias existen y cómo afecta la calidad del aire y el agua a las comunidades cercanas.",
+    fortalezas: "El problema es urgente, visible y tiene datos satelitales públicos gratuitos disponibles. La combinación de capas (ambiental + institucional + social) es lo que convierte esto en una social tool real. El ángulo de 'el Estado actúa o no actúa' es genuinamente periodístico y jurídicamente relevante — especialmente para estudiantes de Derecho que pueden conectarlo con herramientas de exigibilidad de derechos.",
+    debilidades: "La ficha original planteaba reportes ciudadanos abiertos sin protocolo de verificación, lo que no escala ni es metodológicamente sólido. El reto real es integrar fuentes heterogéneas (satélite, OEFA, MINAM, PNP, MINEM) con distintos niveles de actualización. La viabilidad técnica depende de saber usar o integrar APIs de imágenes satelitales.",
+    existe: "MAAP y Global Forest Watch monitorean deforestación satelital. El Observatorio de Conflictos Mineros de CooperAcción mapea conflictos. El vacío es una herramienta que le permita al ciudadano preguntar: '¿qué hizo el Estado en esta zona?' — cruzando presencia institucional con avance de la ilegalidad. Eso no existe localizado para Perú.",
+    cta: "Redefinir el producto como visor de rendición de cuentas, no app de reportes. La pregunta que responde es: '¿el Estado está actuando donde la minería ilegal avanza?' Eso tiene utilidad real para comunidades, periodistas y abogados ambientales.",
+    mejora: "La social tool tiene tres capas accionables: (1) avance de minería ilegal por zona con datos MAAP/GFW; (2) respuesta institucional — operativos del Estado, sanciones OEFA, denuncias del Ministerio Público; (3) afectación comunitaria — calidad del aire, mercurio en agua, distancia a servicios de salud. El usuario ingresa una provincia y ve las tres capas juntas. Eso convierte el dato en herramienta de exigencia."
+  },
+  {
+    id: 4,
+    autor: "Daniel Renteros",
+    titulo: "Defensoría Digital Antiburocracia",
+    tagline: "Chatbot que genera denuncias ante INDECOPI contra barreras burocráticas en menos de 10 minutos.",
+    viabilidad: "media",
+    tags: ["chatbot", "seguridad"],
+    scores: {
+      "Claridad del problema": 7,
+      "Datos disponibles": 7,
+      "Diferenciador real": 7,
+      "Viabilidad técnica": 6,
+      "Impacto cívico": 8,
+    },
+    resumen: "El usuario describe su caso, el chatbot hace preguntas guiadas, clasifica el tipo de barrera burocrática y genera automáticamente la denuncia formal ante INDECOPI con todos los campos requeridos.",
+    fortalezas: "El problema es concreto y muy sentido: INDECOPI recibe muy pocas denuncias por barreras burocráticas porque el proceso es engorroso. El chatbot puede reducir esa fricción. La fuente de datos (INDECOPI) es pública y tiene base legal clara. El diferenciador frente a INDECOPI existe y está bien planteado.",
+    debilidades: "La ficha está muy incompleta — falta casi todo el detalle: ¿qué plataforma se usaría para el chatbot?, ¿cómo se envía la denuncia generada a INDECOPI?, ¿hay API disponible o habría que hacer scraping del portal?, ¿cómo se clasifican los tipos de barrera? La sección de usuario objetivo quedó en blanco.",
+    existe: "PideClaro (del Laboratorio Universitario El Comercio) cubre pedidos de acceso a información bajo la Ley 27806. Este proyecto cubriría el lado de barreras burocráticas ante INDECOPI — un espacio diferente y complementario.",
+    cta: "Completar la ficha con el flujo de usuario detallado, definir cómo se enviará la denuncia generada y mapear los tipos de barreras burocráticas más frecuentes según los registros públicos de INDECOPI.",
+    mejora: "Integrar un tracker: el usuario puede hacer seguimiento del estado de su denuncia desde la misma app. Eso convierte la herramienta en algo que el usuario vuelve a usar, no solo en un generador de documentos."
+  },
+  {
+    id: 5,
+    autor: "Ellky Arteta Paredes",
+    titulo: "Municipio Abierto",
+    tagline: "App que guía al ciudadano en trámites municipales, reclamos y comprensión de la gestión pública local.",
+    viabilidad: "alta",
+    tags: ["chatbot", "buscador"],
+    scores: {
+      "Claridad del problema": 9,
+      "Datos disponibles": 7,
+      "Diferenciador real": 8,
+      "Viabilidad técnica": 7,
+      "Impacto cívico": 9,
+    },
+    resumen: "App con módulos: panel visual de presupuesto municipal, guía de trámites paso a paso con formularios descargables, módulo de reclamos con plantillas, chatbot con IA para preguntas frecuentes, y simulador ciudadano donde el usuario juega a ser alcalde y toma decisiones de presupuesto.",
+    fortalezas: "Es el proyecto más completo estructuralmente: tiene todos los campos bien respondidos, usuario claramente definido, diferenciador sólido frente a los portales de transparencia actuales, y datos identificados. El simulador ciudadano es el elemento más innovador y memorable del proyecto — no existe nada parecido en Perú.",
+    debilidades: "El alcance es ambicioso para un solo equipo. Los TUPA municipales están en PDF no estructurado y cada municipio tiene formatos distintos — integrar varios distritos es un reto de ingeniería real. El chatbot requiere alimentación constante de datos actualizados por municipio.",
+    existe: "Los portales de transparencia del MEF (Consulta Amigable) y los portales municipales existen pero no guían ni permiten actuar. La diferencia es el enfoque funcional + el simulador, que es genuinamente nuevo.",
+    cta: "Empezar con UN solo distrito — Lurín o Villa El Salvador, como mencionan — y hacer el producto perfecto ahí antes de escalar. Eso también hace el MVP técnicamente manejable.",
+    mejora: "Agregar una sección de 'alertas de mi municipio': notificaciones cuando hay una obra nueva, un cambio en el TUPA o una sesión de concejo programada. Convierte la app en algo que el usuario revisita, no solo consulta una vez."
+  },
+  {
+    id: 6,
+    autor: "Jorge Pariasca",
+    titulo: "Alerta Violeta",
+    tagline: "Herramienta de emergencia para víctimas de violencia: ruta de acción inmediata y mapa de recursos cercanos.",
+    viabilidad: "alta",
+    tags: ["mapa", "chatbot", "seguridad"],
+    scores: {
+      "Claridad del problema": 9,
+      "Datos disponibles": 8,
+      "Diferenciador real": 8,
+      "Viabilidad técnica": 7,
+      "Impacto cívico": 10,
+    },
+    resumen: "El usuario indica si está en emergencia. La herramienta muestra qué hacer paso a paso, un mapa con comisarías, CEM y fiscalías cercanas, y botones directos para llamar a la Policía. Integra datos de MININTER, MIMP, Ministerio Público e INEI.",
+    fortalezas: "El proyecto con mayor impacto cívico potencial del grupo. El problema está muy bien definido con dato específico (21.6% de víctimas no sabe a dónde ir, ENDES 2024). La lógica del producto es correcta: en una situación de emergencia, el usuario no puede navegar páginas institucionales. Una ruta clara y geolocalizada resuelve el problema real.",
+    debilidades: "El riesgo ético es el más alto del grupo: si la herramienta falla en una emergencia real (link caído, datos desactualizados, mapa incorrecto), las consecuencias pueden ser graves. Necesita un protocolo editorial de actualización permanente de datos y un disclaimer claro. También requiere validación con expertas en violencia de género antes de publicar.",
+    existe: "Existen líneas de emergencia (100, 1818) y el MIMP tiene recursos digitales, pero no hay una herramienta unificada de emergencia con geolocalización en tiempo real. El vacío es real.",
+    cta: "Antes de desarrollar, reunirse con el Centro de Emergencia Mujer y con organizaciones como Flora Tristán para validar el flujo de acción con profesionales que trabajan con víctimas.",
+    mejora: "Incluir una versión offline básica de la ruta de acción y los números de emergencia — en situaciones de violencia, el acceso a internet no siempre está garantizado. También contemplar modo de uso discreto (pantalla que parece otra app) para situaciones de peligro inmediato."
+  },
+  {
+    id: 7,
+    autor: "Karol Salazar",
+    titulo: "LumiSegura",
+    tagline: "Plataforma que cruza zonas de baja iluminación con incidencia delictiva nocturna y convierte ese dato en presión ciudadana hacia la municipalidad.",
+    viabilidad: "media",
+    tags: ["mapa", "seguridad"],
+    scores: {
+      "Claridad del problema": 7,
+      "Datos disponibles": 5,
+      "Diferenciador real": 7,
+      "Viabilidad técnica": 5,
+      "Impacto cívico": 8,
+    },
+    resumen: "Plataforma donde el usuario ve un mapa de Lima con zonas clasificadas por nivel de iluminación y riesgo delictivo nocturno. Puede explorar distritos, reportar luminarias rotas, ver qué zonas concentran más incidentes nocturnos y generar automáticamente un oficio formal dirigido a la municipalidad exigiendo reparación.",
+    fortalezas: "El ángulo de vincular iluminación pública con seguridad tiene respaldo académico y no está cubierto en Perú. El usuario está bien definido. La clave está en el paso final: no solo mostrar el problema sino permitir que el ciudadano actúe sobre él — y ahí es donde esta herramienta puede diferenciarse radicalmente.",
+    debilidades: "No existe en Perú una base de datos pública sobre el estado de luminarias por distrito. Los datos de MININTER sobre delitos nocturnos no están desagregados por hora en formatos accesibles. La viabilidad depende de resolver la fuente de datos de iluminación antes de construir cualquier producto.",
+    existe: "El Mapa del Delito del Observatorio de Seguridad Ciudadana existe pero no discrimina horario nocturno ni cruza con iluminación. Ninguna herramienta en Perú conecta el dato de iluminación con una acción ciudadana concreta hacia la municipalidad.",
+    cta: "Resolver primero la fuente de datos de iluminación: imágenes satelitales nocturnas NASA (VIIRS) son gratuitas y no requieren pedidos municipales. Con eso resuelto, el producto es viable. Sin eso, no hay base sobre qué construir.",
+    mejora: "La diferencia entre un mapa y una social tool está en el último paso: el usuario no solo ve que su calle está oscura y es peligrosa — puede hacer clic y generar automáticamente un oficio formal con los datos del mapa dirigido a la municipalidad de su distrito. El sistema acumula reportes y muestra cuántos oficios se enviaron por zona. Eso convierte el dato en presión institucional medible y convierte a los vecinos en actores, no solo en usuarios."
+  },
+  {
+    id: 8,
+    autor: "Sharlyn Cocha",
+    titulo: "Alerta Turismo Seguro",
+    tagline: "Guía interactiva que le dice al turista qué riesgos concretos existen en cada zona del Perú, cómo evitarlos y qué hacer si algo sale mal.",
+    viabilidad: "media",
+    tags: ["mapa", "seguridad"],
+    scores: {
+      "Claridad del problema": 7,
+      "Datos disponibles": 6,
+      "Diferenciador real": 7,
+      "Viabilidad técnica": 6,
+      "Impacto cívico": 7,
+    },
+    resumen: "Herramienta donde el turista ingresa su itinerario (ciudad, zonas que visitará, actividades planeadas) y recibe alertas específicas: qué estafas son comunes en esa zona, qué hacer si ocurren, qué números llamar y qué instituciones lo pueden ayudar. No promete tiempo real — promete información local que las apps globales no tienen.",
+    fortalezas: "El nicho de turistas extranjeros en Perú está desatendido por herramientas locales. El enfoque en estafas específicas del contexto peruano (falsos guías, taxis piratas, cambio de dólares, circuitos informales) es genuinamente diferenciador. La utilidad está en la acción: no solo saber que una zona es peligrosa, sino saber exactamente qué hacer.",
+    debilidades: "La promesa original de alertas 'en tiempo real' es inviable con las fuentes disponibles — los datos de la PNP e INEI son retrospectivos. Eso hay que eliminarlo del concepto. El diferenciador no está en la velocidad sino en la especificidad local: qué pasa en Cusco es distinto a qué pasa en Iquitos o en el Centro Histórico de Lima.",
+    existe: "Travel Safe, Geosure y Safetipin existen globalmente pero sin contexto local peruano. Ninguna tiene las estafas turísticas específicas de cada ciudad peruana ni los recursos institucionales locales (iPeru, comisarías turísticas, consulados). Ese vacío es real y accionable.",
+    cta: "Abandonar la promesa de tiempo real y apostar por la profundidad local. Mapear las 5 ciudades más visitadas (Lima, Cusco, Arequipa, Iquitos, Trujillo) con sus riesgos típicos, curados editorialmente con fuentes verificadas y testimonios de turistas.",
+    mejora: "La social tool tiene dos módulos: (1) 'Antes de ir' — el turista ingresa su destino y actividades y recibe un briefing de riesgos específicos con consejos de prevención; (2) 'Si algo salió mal' — flujo paso a paso según el tipo de incidente (robo, estafa, accidente, extravío) con números de contacto verificados y qué decir. Eso convierte el mapa en una herramienta que el turista usa activamente, no solo consulta una vez."
+  },
+  {
+    id: 9,
+    autor: "Yanina Ramos",
+    titulo: "RutaSegura",
+    tagline: "Mapa de Lima con zonas y horarios de mayor riesgo delictivo para elegir rutas más seguras.",
+    viabilidad: "media",
+    tags: ["mapa", "seguridad", "buscador"],
+    scores: {
+      "Claridad del problema": 8,
+      "Datos disponibles": 6,
+      "Diferenciador real": 6,
+      "Viabilidad técnica": 6,
+      "Impacto cívico": 8,
+    },
+    resumen: "El usuario ve un mapa de Lima con zonas marcadas por nivel de peligro y alertas recientes. Puede explorar horarios de mayor incidencia delictiva, tipo de delito por zona, rutas alternativas más seguras y tiene un botón de emergencia para compartir ubicación.",
+    fortalezas: "El enfoque preventivo (elegir ruta antes de salir) es más inteligente que el reactivo (reportar después del hecho). El análisis por horario es genuinamente útil y diferenciador. El dato de 300,000 robos anuales ancla bien el problema.",
+    debilidades: "Comparte el problema central de Alerta Turismo Seguro y LumiSegura: los datos de delitos en Lima no están disponibles en tiempo real ni desagregados por hora. El Mapa del Delito del Estado existe pero no permite decisiones preventivas en tiempo real. Hay solapamiento parcial con las propuestas de Karol y Sharlyn — vale la pena revisar si pueden diferenciarse más o si habría sinergia entre los tres proyectos.",
+    existe: "La app Toke ya existe en Perú con enfoque reactivo. El Observatorio de Seguridad Ciudadana tiene mapas de delitos. La diferencia (enfoque preventivo + horario) es real pero requiere datos que actualmente no son accesibles en tiempo real.",
+    cta: "Reunirse con los equipos de LumiSegura y Alerta Turismo Seguro: los tres proyectos comparten problema y fuentes de datos. Podrían ser módulos de una sola plataforma o establecer diferenciadores mucho más claros.",
+    mejora: "Agregar una capa de 'horario más seguro por zona': si los datos históricos del Observatorio se cruzan con tipos de desplazamiento, se puede calcular en qué franja horaria el riesgo baja. Eso es el verdadero diferenciador preventivo."
+  }
+];
+
+function getColor(v) {
+  if (v >= 8) return '#1a7a3c';
+  if (v >= 6) return '#b45a00';
+  return '#c8391a';
+}
+
+function totalScore(scores) {
+  const vals = Object.values(scores);
+  return Math.round(vals.reduce((a,b)=>a+b,0) / vals.length * 10);
+}
+
+function renderCard(p) {
+  const total = totalScore(p.scores);
+  const badgeClass = p.viabilidad === 'alta' ? 'badge-alta' : p.viabilidad === 'media' ? 'badge-media' : 'badge-baja';
+  const badgeText = p.viabilidad === 'alta' ? '🟢 Viabilidad alta' : p.viabilidad === 'media' ? '🟡 Viabilidad media' : '🔴 Replantear';
+
+  const scoreRows = Object.entries(p.scores).map(([k, v]) => `
+    <div class="score-row">
+      <span class="score-label">${k}</span>
+      <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${v*10}%; background:${getColor(v)}"></div></div>
+      <span class="score-val">${v}/10</span>
+    </div>
+  `).join('');
+
+  const tagHtml = p.tags.map(t => `<span class="tag">${t}</span>`).join('');
+
+  return `
+  <div class="project-card" data-viabilidad="${p.viabilidad}" data-tags="${p.tags.join(' ')}" onclick="toggleCard(this)">
+    <span class="toggle-icon">+</span>
+    <div class="card-header">
+      <div class="card-top">
+        <span class="author-name">${p.autor}</span>
+        <span class="viability-badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="project-title">${p.titulo}</div>
+      <div class="project-tagline">${p.tagline}</div>
+    </div>
+    ${scoreRows}
+    <div class="card-body">
+      <div class="eval-section">
+        <div class="eval-section-title">Resumen del proyecto</div>
+        <div class="eval-text">${p.resumen}</div>
+        <div class="tag-list">${tagHtml}</div>
+      </div>
+      <div class="eval-section">
+        <div class="eval-section-title">✓ Fortalezas</div>
+        <div class="eval-text">${p.fortalezas}</div>
+      </div>
+      <div class="eval-section">
+        <div class="eval-section-title">⚠ Debilidades</div>
+        <div class="eval-text">${p.debilidades}</div>
+      </div>
+      <div class="eval-section">
+        <div class="eval-section-title">¿Ya existe algo similar?</div>
+        <div class="eval-text">${p.existe}</div>
+      </div>
+      <div class="eval-section">
+        <div class="eval-section-title">→ Próximo paso concreto (CTA)</div>
+        <div class="eval-text" style="color:var(--accent2); font-weight:500">${p.cta}</div>
+      </div>
+      <div class="eval-section">
+        <div class="eval-section-title">💡 Cómo mejoraría el proyecto</div>
+        <div class="eval-text">${p.mejora}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render(data) {
+  document.getElementById('grid').innerHTML = data.map(renderCard).join('');
+}
+
+function toggleCard(card) {
+  const body = card.querySelector('.card-body');
+  const isOpen = card.classList.contains('open');
+  document.querySelectorAll('.project-card').forEach(c => {
+    c.classList.remove('open');
+    c.querySelector('.card-body').classList.remove('open');
+  });
+  if (!isOpen) {
+    card.classList.add('open');
+    body.classList.add('open');
+    setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  }
+}
+
+function filter(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  let filtered;
+  if (type === 'all') filtered = projects;
+  else if (['alta','media','baja'].includes(type)) filtered = projects.filter(p => p.viabilidad === type);
+  else filtered = projects.filter(p => p.tags.includes(type));
+  render(filtered);
+}
+
+render(projects);
+</script>
+</body>
+</html>
